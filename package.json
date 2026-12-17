@@ -1,0 +1,33 @@
+{
+  "name": "evidence-kit",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Playwright Test 用の証跡Excelレポーター。テスト手順ごとのスクリーンショットを、納品できるテスト証跡にまとめます。",
+  "keywords": [
+    "playwright",
+    "playwright-reporter",
+    "test-evidence",
+    "e2e",
+    "excel",
+    "xlsx",
+    "screenshot",
+    "テスト証跡",
+    "エビデンス"
+  ],
+  "license": "Apache-2.0",
+  "author": "株式会社ビジョンアシスタント (https://visas.jp/)",
+  "homepage": "https://visas.jp/products/evidence-kit/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/t5kit/evidence-kit.git"
+  },
+  "bugs": {
+    "url": "https://github.com/t5kit/evidence-kit/issues"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "peerDependencies": {
+    "@playwright/test": ">=1.40.0"
+  }
+}

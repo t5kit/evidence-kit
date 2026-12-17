@@ -1,0 +1,17 @@
+# --- Dependencies & build ---
+node_modules/
+dist/
+
+# --- Generated evidence & test outputs: never commit (may contain screenshots of real systems) ---
+evidence/
+test-results/
+playwright-report/
+blob-report/
+*.xlsx
+!templates/*.xlsx
+!examples/**/sample-evidence.xlsx
+
+# --- Secrets & local ---
+.env
+.env.*
+.DS_Store
