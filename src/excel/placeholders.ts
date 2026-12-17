@@ -58,7 +58,8 @@ function fillCell(cell: ExcelJS.Cell, values: Values, hook?: CellHook): void {
   if (!text || !text.includes('{{')) return;
   const names = placeholderNames(text);
   if (hook?.(cell, names)) return;
-  cell.value = fillText(text, values);
+  // 空の値で終わったとき（例: "{{test.status}} {{test.retry}}"）に、末尾の空白を残さない
+  cell.value = fillText(text, values).trimEnd();
   // 結果が NG のセルは赤字にする。スタイルは行の複製で共有されていることがあるので、複製してから変える
   if (names.some((n) => n === 'status' || n.endsWith('.status')) && cell.value.includes('NG')) {
     cell.style = { ...cell.style, font: { ...cell.style.font, color: { argb: 'FFC00000' }, bold: true } };

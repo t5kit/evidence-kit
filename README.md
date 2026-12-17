@@ -116,8 +116,8 @@ test('ログインしてダッシュボードを表示', async ({ page }) => {
 | 書く場所 | 使える名前 |
 |---|---|
 | どのシートでも | `{{project}}` 案件名、`{{tester}}` 実施者、`{{date}}` 実施日、`{{startTime}}` 実行開始、`{{status}}` 総合結果、`{{total}}` `{{passed}}` `{{failed}}` `{{skipped}}` 件数 |
-| 一覧の行（テストの数だけ繰り返す） | `{{list.no}}` `{{list.title}}` `{{list.file}}` `{{list.status}}` `{{list.steps}}` `{{list.sheet}}`（シートへのリンク） |
-| テストごとのシート | `{{test.title}}` `{{test.file}}` `{{test.status}}` `{{test.startTime}}` `{{test.duration}}` `{{test.error}}` |
+| 一覧の行（テストの数だけ繰り返す） | `{{list.no}}` `{{list.title}}` `{{list.file}}` `{{list.status}}` `{{list.retry}}` `{{list.steps}}` `{{list.sheet}}`（シートへのリンク） |
+| テストごとのシート | `{{test.title}}` `{{test.file}}` `{{test.status}}` `{{test.retry}}`（リトライしたときだけ）`{{test.startTime}}` `{{test.duration}}` `{{test.error}}` |
 | 手順の行（手順の数だけ繰り返す） | `{{step.no}}` `{{step.title}}` `{{step.expected}}` `{{step.status}}` `{{step.time}}` `{{step.url}}` `{{step.error}}` `{{step.screenshot}}`（スクリーンショット） |
 
 - `{{step.〜}}` を書いた行があるシートが、テストごとのシートのひな形になります。テストの数だけ複製されます。

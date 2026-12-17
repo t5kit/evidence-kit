@@ -15,6 +15,8 @@ test('ログインしてダッシュボードを表示', async ({ page }) => {
   }, { expected: 'ダッシュボードに遷移する' });
 
   await test.step('ダッシュボードが表示される', async () => {
+    // DEMO_FLAKY=1 のときは 1 回目だけ失敗させ、リトライの記録を確認する（--retries=1 と一緒に使う）
+    if (process.env.DEMO_FLAKY && test.info().retry === 0) throw new Error('1 回目だけの失敗');
     await expect(page.locator('h1')).toHaveText('ダッシュボード');
   }, { expected: '見出しに「ダッシュボード」と表示される' });
 });

@@ -95,7 +95,7 @@ steps.columns = [
 const testInfo = [
   ['テスト名', '{{test.title}}'],
   ['ファイル', '{{test.file}}'],
-  ['結果', '{{test.status}}'],
+  ['結果', '{{test.status}} {{test.retry}}'],
   ['実行日時', '{{test.startTime}}'],
   ['エラー内容', '{{test.error}}'],
 ];

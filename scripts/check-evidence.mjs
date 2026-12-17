@@ -1,5 +1,5 @@
 // examples で出力した最新の証跡 Excel を読み、期待どおりの内容か確かめる。
-// 使い方: node scripts/check-evidence.mjs [--expect-ng]
+// 使い方: node scripts/check-evidence.mjs [--expect-ng] [--expect-retry]
 import fs from 'node:fs';
 import path from 'node:path';
 import ExcelJS from 'exceljs';
@@ -18,9 +18,14 @@ const expectNg = process.argv.includes('--expect-ng');
 const errors = [];
 const check = (ok, message) => ok || errors.push(message);
 
+const expectRetry = process.argv.includes('--expect-retry');
 const sheets = wb.worksheets.map((s) => s.name);
-check(sheets.length === 3, `シート数が 3（表紙 + テスト 2 件）ではありません: ${sheets.join(', ')}`);
-check(sheets[0] === '表紙', `最初のシートが表紙ではありません: ${sheets[0]}`);
+// 並びはテストを書いた順。並列実行で終わる順が変わっても同じになること
+const expectedSheets = ['表紙', '01_ログインしてダッシュボードを表示', '02_パスワードが違うとエラーになる'];
+check(
+  JSON.stringify(sheets) === JSON.stringify(expectedSheets),
+  `シートの並びが想定と違います: ${sheets.join(', ')}`,
+);
 
 // 表紙: プレースホルダが残っていないこと、案件名と一覧が入っていること
 const cover = wb.getWorksheet('表紙');
@@ -35,6 +40,9 @@ for (const sheet of wb.worksheets.slice(1)) {
   const texts = [];
   sheet.eachRow((row) => row.eachCell((cell) => texts.push(String(cell.text))));
   check(!texts.some((t) => t.includes('{{')), `${sheet.name}: プレースホルダが残っています`);
+  const retried = texts.some((t) => t.includes('リトライ 1 回目で成功'));
+  const shouldRetry = expectRetry && sheet.name.includes('ダッシュボード');
+  check(retried === shouldRetry, `${sheet.name}: リトライの記録が想定と違います`);
   let headerRow = 0;
   sheet.eachRow((row, n) => {
     if (row.getCell(1).value === 'No' && row.getCell(2).value === '手順') headerRow = n;

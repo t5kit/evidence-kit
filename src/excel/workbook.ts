@@ -17,6 +17,17 @@ export interface WriteStats {
   imageBytes: number;
 }
 
+/** プロジェクト（ブラウザなど）が複数あるときは、名前の前にプロジェクト名を付けて区別する */
+function displayTitle(test: TestEvidence, multiProject: boolean): string {
+  const title = test.titlePath.join(' › ');
+  return multiProject && test.projectName ? `[${test.projectName}] ${title}` : title;
+}
+
+function retryText(test: TestEvidence): string {
+  if (test.retry === 0) return '';
+  return test.status === 'OK' ? `（リトライ ${test.retry} 回目で成功）` : `（リトライ ${test.retry} 回）`;
+}
+
 function runValues(run: RunEvidence): Values {
   const count = (s: TestStatus) => run.tests.filter((t) => t.status === s).length;
   const failed = count('NG');
@@ -33,15 +44,15 @@ function runValues(run: RunEvidence): Values {
   };
 }
 
-function testValues(test: TestEvidence): Values {
+function testValues(test: TestEvidence, multiProject: boolean): Values {
   return {
-    'test.title': test.titlePath.join(' › '),
+    'test.title': displayTitle(test, multiProject),
     'test.file': `${test.file}:${test.line}`,
     'test.project': test.projectName,
     'test.status': test.status,
     'test.startTime': formatDateTime(test.startTime),
     'test.duration': `${(test.durationMs / 1000).toFixed(1)} 秒`,
-    'test.retry': String(test.retry),
+    'test.retry': retryText(test),
     // 手順の行に NG が出ていれば、そちらに同じ内容があるので繰り返さない
     'test.error': test.steps.some((s) => s.status === 'NG') ? '（NG の手順を参照）' : test.error,
   };
@@ -62,9 +73,12 @@ function stepValues(step: StepEvidence): Values {
 class Writer {
   readonly stats: WriteStats = { images: 0, imageBytes: 0 };
 
-  constructor(private readonly workbook: ExcelJS.Workbook) {}
-
   /** 表紙など、手順の行がないシート */
+  constructor(
+    private readonly workbook: ExcelJS.Workbook,
+    private readonly multiProject: boolean,
+  ) {}
+
   fillRunSheet(sheet: ExcelJS.Worksheet, run: RunEvidence, values: Values, sheetNames: string[]): void {
     const listRow = findRepeatRow(sheet, 'list');
     if (listRow) {
@@ -75,9 +89,10 @@ class Writer {
         fillRow(row, {
           ...values,
           'list.no': String(i + 1),
-          'list.title': test.titlePath.join(' › '),
+          'list.title': displayTitle(test, this.multiProject),
           'list.file': test.file,
           'list.status': test.status,
+          'list.retry': retryText(test),
           'list.steps': String(test.steps.length),
         }, (cell, names) => {
           // シート名のセルは、そのシートへのリンクにする
@@ -106,7 +121,7 @@ class Writer {
         return true;
       });
     });
-    fillSheet(sheet, { ...values, ...testValues(test) });
+    fillSheet(sheet, { ...values, ...testValues(test, this.multiProject) });
   }
 
   private placeImage(sheet: ExcelJS.Worksheet, row: ExcelJS.Row, cell: ExcelJS.Cell, image: Buffer | undefined): void {
@@ -141,12 +156,16 @@ export async function buildWorkbook(
     throw new Error('evidence-kit: テンプレートに {{step.〜}} のある行がありません（テストごとのシートのひな形が必要です）');
   }
 
-  const writer = new Writer(workbook);
+  const multiProject = new Set(run.tests.map((t) => t.projectName)).size > 1;
+  const writer = new Writer(workbook, multiProject);
   const values = runValues(run);
 
   // シート名を先に決める（表紙の一覧からリンクするため）
   const used = new Set(sheets.filter((s) => s !== stepTemplate).map((s) => s.name.toLowerCase()));
-  const names = run.tests.map((t, i) => makeSheetName(`${String(i + 1).padStart(2, '0')}_${t.title}`, used));
+  const names = run.tests.map((t, i) => {
+    const project = multiProject && t.projectName ? `${t.projectName}_` : '';
+    return makeSheetName(`${String(i + 1).padStart(2, '0')}_${project}${t.title}`, used);
+  });
 
   for (const sheet of sheets) {
     if (sheet !== stepTemplate) writer.fillRunSheet(sheet, run, values, names);

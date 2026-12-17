@@ -95,3 +95,25 @@ test('手順の行がないテンプレートはエラーにする', async () =>
   await tpl.xlsx.writeFile(file);
   await expect(buildWorkbook(run, file)).rejects.toThrow('{{step.');
 });
+
+test('スキップしたテスト（手順 0 件）でも出力できる', async () => {
+  const skipped: TestEvidence = { ...makeTest('スキップ', []), status: 'SKIP' };
+  const { workbook } = await buildWorkbook({ ...run, tests: [skipped] });
+  const rows = texts(workbook.getWorksheet('01_スキップ')!);
+  expect(rows.flat().join('\n')).not.toContain('{{');
+  expect(rows.flat()).toContain('SKIP');
+});
+
+test('プロジェクトが複数あるときは、シート名と一覧にプロジェクト名を付ける', async () => {
+  const a = { ...makeTest('ログイン', ['OK']), projectName: 'chromium' };
+  const b = { ...makeTest('ログイン', ['OK']), projectName: 'firefox' };
+  const { workbook } = await buildWorkbook({ ...run, tests: [a, b] });
+  expect(workbook.worksheets.map((s) => s.name)).toEqual(['表紙', '01_chromium_ログイン', '02_firefox_ログイン']);
+  expect(texts(workbook.getWorksheet('表紙')!).flat()).toContain('[firefox] ログイン');
+});
+
+test('リトライで成功したテストは、そのことを書く', async () => {
+  const flaky = { ...makeTest('不安定', ['OK']), retry: 1 };
+  const { workbook } = await buildWorkbook({ ...run, tests: [flaky] });
+  expect(texts(workbook.getWorksheet('01_不安定')!).flat()).toContain('OK （リトライ 1 回目で成功）');
+});
