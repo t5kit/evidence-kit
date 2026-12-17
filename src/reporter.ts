@@ -7,6 +7,9 @@ import type { RunEvidence } from './model';
 import { resolveOptions, type EvidenceReporterOptions, type ResolvedOptions } from './options';
 import { writeWorkbook } from './excel/workbook';
 
+/** 画像の合計がこれを超えたら警告する */
+const LARGE_IMAGES_BYTES = 50 * 1024 * 1024;
+
 export class EvidenceReporter implements Reporter {
   private readonly options: ResolvedOptions;
   private config?: FullConfig;
@@ -57,7 +60,14 @@ export class EvidenceReporter implements Reporter {
     const fileName = this.options.fileName ?? `evidence-${formatFileStamp(this.startTime)}.xlsx`;
     const file = path.join(outDir, fileName);
 
-    await writeWorkbook(run, file);
+    const stats = await writeWorkbook(run, file);
     console.log(`\nevidence-kit: 証跡を出力しました: ${path.relative(process.cwd(), file)}`);
+    if (stats.imageBytes > LARGE_IMAGES_BYTES) {
+      const mb = Math.round(stats.imageBytes / 1024 / 1024);
+      console.warn(
+        `evidence-kit: 画像の合計が ${mb}MB あります。Excel が重くなる場合は、テストを分けて実行するか、` +
+          `use: { evidenceScreenshot: { quality: 60 } } で画質を下げてください。`,
+      );
+    }
   }
 }

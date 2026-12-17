@@ -73,27 +73,33 @@ npx playwright test
 
 ## 手順の書き方
 
-`test.step()` の 1 つが、証跡の 1 行になります。
+`import` を `@playwright/test` から `evidence-kit` に変えます。`test.step()` の 1 つが、証跡の 1 行になります。
+手順が終わった時点（失敗したときは失敗した時点）の画面が、その行のスクリーンショットになります。
+期待結果は `test.step()` の 3 番目の引数で渡します。
 
 ```ts
-import { test, expect } from '@playwright/test';
+import { test, expect } from 'evidence-kit';
 
 test('ログインしてダッシュボードを表示', async ({ page }) => {
   await test.step('ログイン画面を開く', async () => {
     await page.goto('/login');
-  });
+  }, { expected: 'ログイン画面が表示される' });
+
   await test.step('ID とパスワードを入力してログイン', async () => {
     await page.fill('#id', 'demo');
     await page.fill('#password', 'demo');
     await page.click('text=ログイン');
-  });
+  }, { expected: 'ダッシュボードに遷移する' });
+
   await test.step('ダッシュボードが表示される', async () => {
     await expect(page.locator('h1')).toHaveText('ダッシュボード');
-  });
+  }, { expected: '見出しに「ダッシュボード」と表示される' });
 });
 ```
 
-<!-- TODO: 期待結果の書き方（ステップ名から分けるか、アノテーションで渡すか）を MVP で決めて書く -->
+- `test.step()` の中に書いたステップは行になりません（一番外側のステップだけが 1 行）。
+- `@playwright/test` の `test` のままでも行は出力されますが、スクリーンショットと期待結果は入りません。
+- `test.extend()` で独自のフィクスチャを足した `test` でも、同じように使えます。
 
 ## テンプレート（書式の変更）
 

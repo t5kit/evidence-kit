@@ -1,32 +1,38 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from 'evidence-kit';
 
 test('ログインしてダッシュボードを表示', async ({ page }) => {
   await test.step('ログイン画面を開く', async () => {
     await page.goto('/login');
-    await expect(page.locator('h1')).toHaveText('ログイン');
-  });
+  }, { expected: 'ログイン画面が表示される' });
+
   await test.step('ID とパスワードを入力してログイン', async () => {
-    await page.fill('#id', 'demo');
-    await page.fill('#password', 'demo');
+    // 中にあるステップは行にならない（一番外側のステップだけが証跡の 1 行）
+    await test.step('入力', async () => {
+      await page.fill('#id', 'demo');
+      await page.fill('#password', 'demo');
+    });
     await page.getByRole('button', { name: 'ログイン' }).click();
-  });
+  }, { expected: 'ダッシュボードに遷移する' });
+
   await test.step('ダッシュボードが表示される', async () => {
     await expect(page.locator('h1')).toHaveText('ダッシュボード');
-  });
+  }, { expected: '見出しに「ダッシュボード」と表示される' });
 });
 
 test('パスワードが違うとエラーになる', async ({ page }) => {
   await test.step('ログイン画面を開く', async () => {
     await page.goto('/login');
-  });
+  }, { expected: 'ログイン画面が表示される' });
+
   await test.step('間違ったパスワードでログイン', async () => {
     await page.fill('#id', 'demo');
     await page.fill('#password', 'wrong');
-    await page.click('button[type=submit]');
-  });
+    await page.getByRole('button', { name: 'ログイン' }).click();
+  }, { expected: 'ログイン画面にとどまる' });
+
   await test.step('エラーメッセージが表示される', async () => {
-    // DEMO_FAIL=1 のときはわざと失敗させ、NG 行の出力を確認する
-    const expected = process.env.DEMO_FAIL ? '存在しないメッセージ' : 'ユーザーIDまたはパスワードが違います';
-    await expect(page.getByRole('alert')).toHaveText(expected, { timeout: 2000 });
-  });
+    // DEMO_FAIL=1 のときはわざと失敗させ、NG 行と失敗時の画面を確認する
+    const message = process.env.DEMO_FAIL ? '存在しないメッセージ' : 'ユーザーIDまたはパスワードが違います';
+    await expect(page.getByRole('alert')).toHaveText(message, { timeout: 2000 });
+  }, { expected: '「ユーザーIDまたはパスワードが違います」と表示される' });
 });

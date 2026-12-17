@@ -30,14 +30,24 @@ for (const sheet of wb.worksheets) {
   const steps = [];
   for (let n = headerRow + 1; n <= sheet.rowCount; n++) {
     const row = sheet.getRow(n);
-    steps.push({ no: row.getCell(1).value, title: row.getCell(2).value, status: row.getCell(4).value });
+    steps.push({
+      no: row.getCell(1).value,
+      title: row.getCell(2).value,
+      expected: row.getCell(3).value,
+      status: row.getCell(4).value,
+      url: row.getCell(7).value,
+    });
   }
   check(steps.length === 3, `${sheet.name}: 手順が 3 行ではありません (${steps.length})`);
   steps.forEach((s, i) => check(s.no === i + 1, `${sheet.name}: No が連番ではありません`));
+  steps.forEach((s) => check(s.expected, `${sheet.name}: ${s.no} 行目に期待結果がありません`));
+  steps.forEach((s) => check(String(s.url).startsWith('http'), `${sheet.name}: ${s.no} 行目に URL がありません`));
+  const images = sheet.getImages();
+  check(images.length === steps.length, `${sheet.name}: 画像が手順の数と違います (${images.length})`);
   const ng = steps.filter((s) => s.status === 'NG').length;
   const shouldBeNg = expectNg && sheet.name.includes('パスワードが違う');
   check(ng === (shouldBeNg ? 1 : 0), `${sheet.name}: NG の数が想定と違います (${ng})`);
-  console.log(`  ${sheet.name}: ${steps.map((s) => `${s.no}.${s.title}=${s.status}`).join(' / ')}`);
+  console.log(`  ${sheet.name}: ${steps.map((s) => `${s.no}.${s.title}=${s.status}`).join(' / ')} / 画像 ${images.length} 枚`);
 }
 
 if (errors.length) {

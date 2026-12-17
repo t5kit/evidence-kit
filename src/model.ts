@@ -13,6 +13,8 @@ export interface StepEvidence {
   durationMs: number;
   url?: string;
   error?: string;
+  /** ステップ終了時（失敗時は失敗した時点）の画面 */
+  screenshot?: Buffer;
 }
 
 export interface TestEvidence {

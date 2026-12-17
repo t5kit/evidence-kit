@@ -2,6 +2,13 @@ import ExcelJS from 'exceljs';
 import type { RunEvidence, TestEvidence } from '../model';
 import { formatDateTime } from '../format';
 import { makeSheetName } from './sheet-name';
+import { fitSize, readImageSize } from './images';
+
+/** 証跡画像の表示サイズの上限（ピクセル）。Excel の行の高さは 409pt（約 545px）まで。 */
+const IMAGE_MAX_WIDTH = 480;
+const IMAGE_MAX_HEIGHT = 530;
+const PX_TO_PT = 0.75;
+const SCREENSHOT_COL = 6;
 
 const HEADER_FILL: ExcelJS.Fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFD9E1F2' } };
 const NG_FONT: Partial<ExcelJS.Font> = { color: { argb: 'FFC00000' }, bold: true };
@@ -14,16 +21,17 @@ const THIN: Partial<ExcelJS.Borders> = {
 
 const COLUMNS = [
   { header: 'No', width: 6 },
-  { header: '手順', width: 36 },
-  { header: '期待結果', width: 36 },
+  { header: '手順', width: 30 },
+  { header: '期待結果', width: 30 },
   { header: '結果', width: 8 },
   { header: '実行日時', width: 20 },
+  // 480px の画像が収まる幅（Excel の幅の単位は約 7px）
+  { header: '証跡', width: 70 },
   { header: 'URL', width: 30 },
   { header: 'エラー内容', width: 40 },
-  { header: '証跡', width: 20 },
 ];
 
-function writeTestSheet(sheet: ExcelJS.Worksheet, test: TestEvidence): void {
+function writeTestSheet(workbook: ExcelJS.Workbook, sheet: ExcelJS.Worksheet, test: TestEvidence, stats: WriteStats): void {
   COLUMNS.forEach((c, i) => (sheet.getColumn(i + 1).width = c.width));
 
   const info: [string, string][] = [
@@ -36,10 +44,13 @@ function writeTestSheet(sheet: ExcelJS.Worksheet, test: TestEvidence): void {
   if (test.error && test.steps.every((s) => s.status === 'OK')) info.push(['エラー内容', test.error]);
 
   for (const [label, value] of info) {
-    const row = sheet.addRow([label, value]);
+    // 見出しは No と手順の列をまとめた幅、値は残りの列をまとめた幅に書く
+    const row = sheet.addRow([label, '', value]);
+    sheet.mergeCells(row.number, 1, row.number, 2);
+    sheet.mergeCells(row.number, 3, row.number, COLUMNS.length);
     row.getCell(1).font = { bold: true };
-    sheet.mergeCells(row.number, 2, row.number, COLUMNS.length);
-    if (label === '結果' && value === 'NG') row.getCell(2).font = NG_FONT;
+    row.getCell(3).alignment = { vertical: 'top', wrapText: true };
+    if (label === '結果' && value === 'NG') row.getCell(3).font = NG_FONT;
   }
   sheet.addRow([]);
 
@@ -59,9 +70,9 @@ function writeTestSheet(sheet: ExcelJS.Worksheet, test: TestEvidence): void {
       step.expected ?? '',
       step.status,
       formatDateTime(step.startTime),
+      '',
       step.url ?? '',
       step.error ?? '',
-      '',
     ]);
     row.eachCell({ includeEmpty: true }, (cell) => {
       cell.border = THIN;
@@ -70,22 +81,56 @@ function writeTestSheet(sheet: ExcelJS.Worksheet, test: TestEvidence): void {
     row.getCell(1).alignment = { vertical: 'top', horizontal: 'center' };
     row.getCell(4).alignment = { vertical: 'top', horizontal: 'center' };
     if (step.status === 'NG') row.getCell(4).font = NG_FONT;
+    placeScreenshot(workbook, sheet, row, step.screenshot, stats);
   }
 }
 
-export function buildWorkbook(run: RunEvidence): ExcelJS.Workbook {
+function placeScreenshot(
+  workbook: ExcelJS.Workbook,
+  sheet: ExcelJS.Worksheet,
+  row: ExcelJS.Row,
+  image: Buffer | undefined,
+  stats: WriteStats,
+): void {
+  const size = image ? readImageSize(image) : undefined;
+  if (!image || !size) {
+    row.getCell(SCREENSHOT_COL).value = '（スクリーンショットなし）';
+    return;
+  }
+  // 画像データは原寸のまま入れ、表示だけセル幅に合わせて縮める（拡大すれば細部が読める）
+  const shown = fitSize(size, IMAGE_MAX_WIDTH, IMAGE_MAX_HEIGHT);
+  const id = workbook.addImage({ buffer: image as any, extension: size.type });
+  sheet.addImage(id, {
+    tl: { col: SCREENSHOT_COL - 1, row: row.number - 1 },
+    ext: shown,
+    editAs: 'oneCell',
+  });
+  row.height = Math.max(row.height ?? 0, shown.height * PX_TO_PT + 4);
+  stats.images++;
+  stats.imageBytes += image.length;
+}
+
+export interface WriteStats {
+  images: number;
+  imageBytes: number;
+}
+
+export function buildWorkbook(run: RunEvidence): { workbook: ExcelJS.Workbook; stats: WriteStats } {
   const workbook = new ExcelJS.Workbook();
   workbook.creator = 'evidence-kit';
   workbook.created = run.startTime;
+  const stats: WriteStats = { images: 0, imageBytes: 0 };
 
   const used = new Set<string>();
   run.tests.forEach((test, i) => {
     const name = makeSheetName(`${String(i + 1).padStart(2, '0')}_${test.title}`, used);
-    writeTestSheet(workbook.addWorksheet(name), test);
+    writeTestSheet(workbook, workbook.addWorksheet(name), test, stats);
   });
-  return workbook;
+  return { workbook, stats };
 }
 
-export async function writeWorkbook(run: RunEvidence, file: string): Promise<void> {
-  await buildWorkbook(run).xlsx.writeFile(file);
+export async function writeWorkbook(run: RunEvidence, file: string): Promise<WriteStats> {
+  const { workbook, stats } = buildWorkbook(run);
+  await workbook.xlsx.writeFile(file);
+  return stats;
 }
