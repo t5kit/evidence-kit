@@ -24,10 +24,38 @@
   "bugs": {
     "url": "https://github.com/t5kit/evidence-kit/issues"
   },
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "templates",
+    "NOTICE"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "test": "playwright test",
+    "example": "npm run build && playwright test -c examples",
+    "example:check": "node scripts/check-evidence.mjs"
+  },
   "engines": {
     "node": ">=20"
   },
   "peerDependencies": {
     "@playwright/test": ">=1.40.0"
+  },
+  "dependencies": {
+    "exceljs": "^4.4.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.0",
+    "@types/node": "^26.6.12",
+    "typescript": "^7.0.2"
   }
 }

@@ -14,7 +14,9 @@ screenshot-based test evidence.
 - **Never commit real evidence.** Screenshots of real systems can contain client data.
   Sample evidence comes only from `examples/demo-app`.
 - Code license: Apache-2.0. Direct dependencies must be MIT / BSD / Apache.
-  Transitive dependencies may also be ISC or 0BSD. Check before adding.
+  Transitive dependencies may also be ISC, 0BSD, Unlicense, BlueOak-1.0.0 or Zlib
+  (known exception: `buffers` via exceljs has no license field; see docs/design.md).
+  Check before adding.
 - **Naming:** do not put "Playwright" in the package, product or repository name.
   Refer to it only as compatibility ("for Playwright Test"). See README for the notice.
 
