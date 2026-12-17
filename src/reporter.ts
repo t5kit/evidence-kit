@@ -60,7 +60,8 @@ export class EvidenceReporter implements Reporter {
     const fileName = this.options.fileName ?? `evidence-${formatFileStamp(this.startTime)}.xlsx`;
     const file = path.join(outDir, fileName);
 
-    const stats = await writeWorkbook(run, file);
+    const template = this.options.template ? path.resolve(baseDir, this.options.template) : undefined;
+    const stats = await writeWorkbook(run, file, template);
     console.log(`\nevidence-kit: 証跡を出力しました: ${path.relative(process.cwd(), file)}`);
     if (stats.imageBytes > LARGE_IMAGES_BYTES) {
       const mb = Math.round(stats.imageBytes / 1024 / 1024);

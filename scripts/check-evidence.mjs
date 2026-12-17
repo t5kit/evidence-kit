@@ -19,19 +19,32 @@ const errors = [];
 const check = (ok, message) => ok || errors.push(message);
 
 const sheets = wb.worksheets.map((s) => s.name);
-check(sheets.length === 2, `シート数が 2 ではありません: ${sheets.join(', ')}`);
+check(sheets.length === 3, `シート数が 3（表紙 + テスト 2 件）ではありません: ${sheets.join(', ')}`);
+check(sheets[0] === '表紙', `最初のシートが表紙ではありません: ${sheets[0]}`);
 
-for (const sheet of wb.worksheets) {
+// 表紙: プレースホルダが残っていないこと、案件名と一覧が入っていること
+const cover = wb.getWorksheet('表紙');
+const coverTexts = [];
+cover.eachRow((row) => row.eachCell((cell) => coverTexts.push(String(cell.text))));
+check(!coverTexts.some((t) => t.includes('{{')), `表紙にプレースホルダが残っています`);
+check(coverTexts.includes('デモ業務システム 結合テスト'), '表紙に案件名がありません');
+check(coverTexts.includes(expectNg ? 'NG' : 'OK'), '表紙の総合結果が想定と違います');
+check(sheets.slice(1).every((name) => coverTexts.includes(name)), '表紙の一覧にシート名がありません');
+
+for (const sheet of wb.worksheets.slice(1)) {
+  const texts = [];
+  sheet.eachRow((row) => row.eachCell((cell) => texts.push(String(cell.text))));
+  check(!texts.some((t) => t.includes('{{')), `${sheet.name}: プレースホルダが残っています`);
   let headerRow = 0;
   sheet.eachRow((row, n) => {
-    if (row.getCell(1).value === 'No') headerRow = n;
+    if (row.getCell(1).value === 'No' && row.getCell(2).value === '手順') headerRow = n;
   });
   check(headerRow > 0, `${sheet.name}: 見出し行がありません`);
   const steps = [];
   for (let n = headerRow + 1; n <= sheet.rowCount; n++) {
     const row = sheet.getRow(n);
     steps.push({
-      no: row.getCell(1).value,
+      no: Number(row.getCell(1).value),
       title: row.getCell(2).value,
       expected: row.getCell(3).value,
       status: row.getCell(4).value,

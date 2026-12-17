@@ -43,7 +43,8 @@
     "test": "playwright test",
     "example": "npm run build && playwright test -c examples",
     "example:check": "node scripts/check-evidence.mjs",
-    "typecheck": "tsc -p tsconfig.check.json"
+    "typecheck": "tsc -p tsconfig.check.json",
+    "build:template": "node scripts/build-template.mjs"
   },
   "engines": {
     "node": ">=20"

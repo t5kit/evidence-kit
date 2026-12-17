@@ -7,6 +7,8 @@ export interface EvidenceReporterOptions {
   project?: string;
   /** 実施者（表紙に出す） */
   tester?: string;
+  /** Excel テンプレートのパス。設定ファイルのあるフォルダからの相対パス。省略時は標準テンプレート */
+  template?: string;
 }
 
 export interface ResolvedOptions {
@@ -14,6 +16,7 @@ export interface ResolvedOptions {
   fileName?: string;
   project?: string;
   tester?: string;
+  template?: string;
 }
 
 export function resolveOptions(options: EvidenceReporterOptions = {}): ResolvedOptions {
@@ -22,5 +25,6 @@ export function resolveOptions(options: EvidenceReporterOptions = {}): ResolvedO
     fileName: options.fileName,
     project: options.project,
     tester: options.tester,
+    template: options.template,
   };
 }
