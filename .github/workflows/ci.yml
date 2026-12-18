@@ -34,13 +34,15 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - name: Use @playwright/test ${{ matrix.playwright }}
-        if: ${{ !matrix.latest }}
-        run: npm install --no-save @playwright/test@${{ matrix.playwright }}
+      # ビルドと型チェックは開発で使っている版の型で行う（examples は dist の型を読むので、ビルドが先）
+      - run: npm run build
       - name: Type check
         if: ${{ matrix.latest }}
         run: npm run typecheck
-      - run: npm run build
+      # 実行だけを古い版で確かめる
+      - name: Use @playwright/test ${{ matrix.playwright }}
+        if: ${{ !matrix.latest }}
+        run: npm install --no-save @playwright/test@${{ matrix.playwright }}
       - name: Unit tests
         run: npm test
       - name: Demo (all OK)
