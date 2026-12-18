@@ -59,9 +59,12 @@ function fillCell(cell: ExcelJS.Cell, values: Values, hook?: CellHook): void {
   const names = placeholderNames(text);
   if (hook?.(cell, names)) return;
   // 空の値で終わったとき（例: "{{test.status}} {{test.retry}}"）に、末尾の空白を残さない
-  cell.value = fillText(text, values).trimEnd();
+  const filled = fillText(text, values).trimEnd();
+  // セルがプレースホルダ 1 つだけで、値が数字なら数値で入れる（文字列だと Excel が「数値が文字列として保存」の印を出す）
+  const onlyPlaceholder = names.length === 1 && text.trim().replace(PLACEHOLDER, '') === '';
+  cell.value = onlyPlaceholder && /^\d+$/.test(filled) ? Number(filled) : filled;
   // 結果が NG のセルは赤字にする。スタイルは行の複製で共有されていることがあるので、複製してから変える
-  if (names.some((n) => n === 'status' || n.endsWith('.status')) && cell.value.includes('NG')) {
+  if (names.some((n) => n === 'status' || n.endsWith('.status')) && filled.includes('NG')) {
     cell.style = { ...cell.style, font: { ...cell.style.font, color: { argb: 'FFC00000' }, bold: true } };
   }
 }

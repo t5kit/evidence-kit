@@ -86,22 +86,23 @@ class Writer {
       run.tests.forEach((test, i) => {
         const row = sheet.getRow(listRow + i);
         const sheetName = sheetNames[i];
+        const title = displayTitle(test, this.multiProject);
+        const link = (text: string) => ({ text, hyperlink: `#'${sheetName.replace(/'/g, "''")}'!A1` });
         fillRow(row, {
           ...values,
           'list.no': String(i + 1),
-          'list.title': displayTitle(test, this.multiProject),
+          'list.title': title,
           'list.file': test.file,
           'list.status': test.status,
           'list.retry': retryText(test),
           'list.steps': String(test.steps.length),
+          'list.duration': `${(test.durationMs / 1000).toFixed(1)} 秒`,
         }, (cell, names) => {
-          // シート名のセルは、そのシートへのリンクにする
-          if (names.length === 1 && names[0] === 'list.sheet') {
-            cell.value = { text: sheetName, hyperlink: `#'${sheetName.replace(/'/g, "''")}'!A1` };
-            cell.style = { ...cell.style, font: { ...cell.style.font, color: { argb: 'FF0563C1' }, underline: true } };
-            return true;
-          }
-          return false;
+          // {{list.link}} はテスト名、{{list.sheet}} はシート名を、そのシートへのリンクにする
+          if (names.length !== 1 || (names[0] !== 'list.link' && names[0] !== 'list.sheet')) return false;
+          cell.value = link(names[0] === 'list.link' ? title : sheetName);
+          cell.style = { ...cell.style, font: { ...cell.style.font, color: { argb: 'FF0563C1' }, underline: true } };
+          return true;
         });
       });
     }

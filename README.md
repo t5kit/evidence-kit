@@ -5,8 +5,7 @@
 テスト手順ごとのスクリーンショット、実行日時、結果（OK / NG）を、テスト仕様書と同じ並びの Excel にまとめて出力します。
 「操作して、スクショを撮って、Excel に貼って、体裁を整える」作業を、テストを実行するたびに数分で終わらせます。
 
-<!-- TODO: 出力した証跡 Excel のスクリーンショットを docs/images/sample.png に置いて表示する -->
-<!-- ![証跡 Excel の出力例](docs/images/sample.png) -->
+![証跡 Excel の出力例](docs/images/sample.png)
 
 [English README](README.en.md)
 
@@ -113,7 +112,7 @@ test('ログインしてダッシュボードを表示', async ({ page }) => {
 | 書く場所 | 使える名前 |
 |---|---|
 | どのシートでも | `{{project}}` 案件名、`{{tester}}` 実施者、`{{date}}` 実施日、`{{startTime}}` 実行開始、`{{status}}` 総合結果、`{{total}}` `{{passed}}` `{{failed}}` `{{skipped}}` 件数 |
-| 一覧の行（テストの数だけ繰り返す） | `{{list.no}}` `{{list.title}}` `{{list.file}}` `{{list.status}}` `{{list.retry}}` `{{list.steps}}` `{{list.sheet}}`（シートへのリンク） |
+| 一覧の行（テストの数だけ繰り返す） | `{{list.no}}` `{{list.title}}` `{{list.link}}`（テスト名を、そのシートへのリンクにする）`{{list.file}}` `{{list.status}}` `{{list.retry}}` `{{list.steps}}` `{{list.duration}}` `{{list.sheet}}`（シート名を、そのシートへのリンクにする） |
 | テストごとのシート | `{{test.title}}` `{{test.file}}` `{{test.status}}` `{{test.retry}}`（リトライしたときだけ）`{{test.startTime}}` `{{test.duration}}` `{{test.error}}` |
 | 手順の行（手順の数だけ繰り返す） | `{{step.no}}` `{{step.title}}` `{{step.expected}}` `{{step.status}}` `{{step.time}}` `{{step.url}}` `{{step.error}}` `{{step.screenshot}}`（スクリーンショット） |
 

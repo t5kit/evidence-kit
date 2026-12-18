@@ -5,6 +5,8 @@
 Each test step is recorded with a screenshot, URL, timestamp and result (OK / NG), and written to an Excel workbook in the same order as the test specification.
 It is built for teams that must deliver screenshot-based test evidence, a common requirement in Japanese system development projects.
 
+![Sample evidence workbook](docs/images/sample.png)
+
 The main documentation is in Japanese: [README.md](README.md).
 
 ## Quick start

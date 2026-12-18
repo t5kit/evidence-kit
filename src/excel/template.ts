@@ -22,6 +22,17 @@ export function copySheet(workbook: ExcelJS.Workbook, source: ExcelJS.Worksheet,
   model.name = name;
   model.id = copy.id;
   model.mergeCells = model.merges;
+  // 結合範囲の左上以外のセルは、ExcelJS が model から読むときに捨ててしまい、罫線などの書式が消える。
+  // 空のセルとして渡し、書式を残す（結合は mergeCells で付け直される）。
+  for (const row of model.rows ?? []) {
+    for (const cell of row.cells ?? []) {
+      if (cell.type === ExcelJS.ValueType.Merge) {
+        cell.type = ExcelJS.ValueType.Null;
+        delete cell.master;
+        delete cell.value;
+      }
+    }
+  }
   model.media = [];
   copy.model = model;
   copy.name = name;

@@ -43,7 +43,10 @@ cover.eachRow((row) => row.eachCell((cell) => coverTexts.push(String(cell.text))
 check(!coverTexts.some((t) => t.includes('{{')), `表紙にプレースホルダが残っています`);
 check(coverTexts.includes('デモ業務システム 結合テスト'), '表紙に案件名がありません');
 check(coverTexts.includes(expectNg ? 'NG' : 'OK'), '表紙の総合結果が想定と違います');
-check(sheets.slice(1).every((name) => coverTexts.includes(name)), '表紙の一覧にシート名がありません');
+check(
+  sheets.slice(1).every((name) => coverTexts.includes(name.replace(/^\d+_/, ''))),
+  '表紙の一覧にテスト名がありません',
+);
 
 for (const sheet of wb.worksheets.slice(1)) {
   const texts = [];

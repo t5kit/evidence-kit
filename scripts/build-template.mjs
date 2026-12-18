@@ -17,6 +17,11 @@ const BORDER = { top: thin, left: thin, bottom: thin, right: thin };
 const wb = new ExcelJS.Workbook();
 wb.creator = 'evidence-kit';
 
+/** 結合範囲のすべてのセルに同じ書式を付ける（左上のセルだけだと、右側の罫線が出ない） */
+function styleRange(sheet, row, fromCol, toCol, options) {
+  for (let c = fromCol; c <= toCol; c++) style(sheet.getCell(row, c), options);
+}
+
 function style(cell, { bold = false, fill, align = 'left', valign = 'middle', size = 10 } = {}) {
   cell.font = { name: FONT, size, bold };
   if (fill) cell.fill = fill;
@@ -58,8 +63,8 @@ const info = [
 info.forEach(([label, value], i) => {
   const r = 7 + i;
   cover.mergeCells(r, 3, r, 6);
-  style(cover.getCell(r, 1), { bold: true, fill: LABEL_FILL });
-  style(cover.getCell(r, 3));
+  styleRange(cover, r, 1, 2, { bold: true, fill: LABEL_FILL });
+  styleRange(cover, r, 3, 6);
   cover.mergeCells(r, 1, r, 2);
   cover.getCell(r, 1).value = label;
   cover.getCell(r, 3).value = value;
@@ -67,15 +72,16 @@ info.forEach(([label, value], i) => {
 });
 
 const listHeader = 14;
-['No', 'テスト名', 'ファイル', '結果', '手順数', 'シート'].forEach((h, i) => {
+['No', 'テスト名', 'ファイル', '結果', '手順数', '所要時間'].forEach((h, i) => {
   const c = cover.getCell(listHeader, i + 1);
   c.value = h;
   style(c, { bold: true, fill: HEADER_FILL, align: 'center' });
 });
-['{{list.no}}', '{{list.title}}', '{{list.file}}', '{{list.status}}', '{{list.steps}}', '{{list.sheet}}'].forEach((v, i) => {
+// テスト名はそのシートへのリンクになる（{{list.link}}）
+['{{list.no}}', '{{list.link}}', '{{list.file}}', '{{list.status}}', '{{list.steps}}', '{{list.duration}}'].forEach((v, i) => {
   const c = cover.getCell(listHeader + 1, i + 1);
   c.value = v;
-  style(c, { align: i === 0 || i === 3 || i === 4 ? 'center' : 'left', valign: 'top' });
+  style(c, { align: i === 0 || i === 3 || i === 4 ? 'center' : i === 5 ? 'right' : 'left', valign: 'top' });
 });
 
 // ---- テストごとのシートのひな形 -------------------------------------------------
@@ -105,8 +111,8 @@ testInfo.forEach(([label, value], i) => {
   steps.mergeCells(r, 3, r, 8);
   steps.getCell(r, 1).value = label;
   steps.getCell(r, 3).value = value;
-  style(steps.getCell(r, 1), { bold: true, fill: LABEL_FILL });
-  style(steps.getCell(r, 3), { valign: 'top' });
+  styleRange(steps, r, 1, 2, { bold: true, fill: LABEL_FILL });
+  styleRange(steps, r, 3, 8, { valign: 'top' });
 });
 
 const header = 7;

@@ -50,7 +50,16 @@ test('標準テンプレート: 表紙 + テストごとのシートができ、
   const cover = texts(workbook.getWorksheet('表紙')!).flat();
   expect(cover).toContain('案件A');
   expect(cover).toContain('2026-12-18');
-  expect(cover).toContain('02_テスト2');
+  expect(cover).toContain('テスト2');
+  // 一覧のテスト名は、そのシートへのリンク
+  const links: string[] = [];
+  workbook.getWorksheet('表紙')!.eachRow((row) =>
+    row.eachCell((cell) => {
+      const v = cell.value as { hyperlink?: string } | null;
+      if (v && typeof v === 'object' && v.hyperlink) links.push(v.hyperlink);
+    }),
+  );
+  expect(links).toEqual(["#'01_テスト1'!A1", "#'02_テスト2'!A1"]);
 
   const rows = texts(workbook.getWorksheet('02_テスト2')!);
   const stepRows = rows.filter((r) => /^手順\d/.test(r[1] ?? ''));
@@ -116,4 +125,25 @@ test('リトライで成功したテストは、そのことを書く', async ()
   const flaky = { ...makeTest('不安定', ['OK']), retry: 1 };
   const { workbook } = await buildWorkbook({ ...run, tests: [flaky] });
   expect(texts(workbook.getWorksheet('01_不安定')!).flat()).toContain('OK （リトライ 1 回目で成功）');
+});
+
+test('番号のセルは数値で入る（Excel の「文字列として保存された数値」の印を出さない）', async () => {
+  const { workbook } = await buildWorkbook(run);
+  const sheet = workbook.getWorksheet('02_テスト2')!;
+  const values: unknown[] = [];
+  sheet.eachRow((row) => values.push(row.getCell(1).value));
+  expect(values.filter((v) => typeof v === 'number')).toEqual([1, 2, 3]);
+});
+
+test('結合したセルの罫線は、複製したシートでも範囲全体に残る', async () => {
+  const { workbook } = await buildWorkbook(run);
+  // 保存して読み直した結果で確かめる
+  const reread = new ExcelJS.Workbook();
+  await reread.xlsx.load(await workbook.xlsx.writeBuffer());
+  const sheet = reread.getWorksheet('01_テスト1')!;
+  for (const address of ['B1', 'D1', 'H1', 'B5', 'H5']) {
+    expect(sheet.getCell(address).border?.right?.style, address).toBe('thin');
+  }
+  expect(sheet.getCell('A1').isMerged).toBe(true);
+  expect(sheet.getCell('C1').isMerged).toBe(true);
 });
