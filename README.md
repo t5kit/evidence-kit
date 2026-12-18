@@ -35,7 +35,7 @@
 
 ## 出力サンプル
 
-デモアプリのテストから出力した証跡です：[examples/tests/sample-evidence.xlsx](examples/tests/sample-evidence.xlsx)（表紙 + テスト 6 件）
+デモアプリのテストから出力した証跡です：[sample-evidence.xlsx をダウンロード](https://github.com/t5kit/evidence-kit/raw/main/examples/tests/sample-evidence.xlsx)（表紙 + テスト 6 件）
 
 
 | No | 手順 | 期待結果 | 結果 | 実行日時 | 証跡 |

@@ -32,7 +32,7 @@ The standard template uses Japanese labels; you can replace it with your own (se
 
 ## Sample output
 
-Evidence produced by the tests of the demo app: [examples/tests/sample-evidence.xlsx](examples/tests/sample-evidence.xlsx) (cover sheet + 6 tests)
+Evidence produced by the tests of the demo app: [download sample-evidence.xlsx](https://github.com/t5kit/evidence-kit/raw/main/examples/tests/sample-evidence.xlsx) (cover sheet + 6 tests)
 
 | No | Step | Expected result | Result | Time | Evidence |
 |---|---|---|---|---|---|
