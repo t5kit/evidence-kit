@@ -48,9 +48,9 @@ evidence-kit/
 │   └── tests/         デモアプリのテストと、証跡のサンプル
 ├── docs/
 │   ├── design.md      この設計メモ
-│   └── images/        README 用の画像
+│   └── images/        README 用の画像（タイトル画像とソーシャルプレビューは scripts/build-banner.mjs で作る）
 ├── README.md          日本語（メイン）
-├── README.en.md       英語（短い紹介）
+├── README.en.md       英語（README.md と同じ内容）
 ├── LICENSE            Apache License 2.0
 ├── NOTICE             著作権表示
 └── CLAUDE.md          開発時の方針

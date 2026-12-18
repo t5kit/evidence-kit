@@ -24,5 +24,8 @@ screenshot-based test evidence.
 
 - Reporter API of `@playwright/test`; `test.step()` = one evidence row.
 - Excel first, PDF later. Japanese is the primary language for README and templates.
+- README.en.md is a full English translation of README.md: keep both in sync. The entry points
+  (banner, GitHub description and topics, the top lines of README.md) are in English, so the
+  repository reads well next to other English repositories. Banner images: `scripts/build-banner.mjs`.
 - The standard template must work out of the box. Custom templates: simple
   placeholder replacement is self-serve; complex layouts are left for consulting.

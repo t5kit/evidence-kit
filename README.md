@@ -1,4 +1,12 @@
+<p align="center"><img alt="evidence-kit: test evidence workbooks (Excel) from Playwright Test" src="docs/images/banner.svg" width="100%"></p>
+
 # evidence-kit
+
+[English](README.en.md) | 日本語
+
+> **In English:** a reporter for Playwright Test that writes screenshot-based test evidence workbooks (Excel):
+> one row per test step, with a screenshot, URL, timestamp and OK / NG, plus a cover sheet.
+> See the [English README](README.en.md).
 
 **Playwright Test のテスト実行から、そのまま納品できるテスト証跡（Excel）を作るレポーター**
 
@@ -6,8 +14,6 @@
 「操作して、スクショを撮って、Excel に貼って、体裁を整える」作業を、テストを実行するたびに数分で終わらせます。
 
 ![証跡 Excel の出力例](docs/images/sample.png)
-
-[English README](README.en.md)
 
 ## こんな作業をなくします
 

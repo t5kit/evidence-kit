@@ -1,7 +1,7 @@
 {
   "name": "evidence-kit",
   "version": "0.1.0",
-  "description": "Playwright Test 用の証跡Excelレポーター。テスト手順ごとのスクリーンショットを、納品できるテスト証跡にまとめます。",
+  "description": "Test evidence workbooks (Excel) from Playwright Test: one row per test step, with a screenshot. テスト手順ごとのスクショ付き証跡 Excel を作るレポーター。",
   "keywords": [
     "playwright",
     "playwright-reporter",
@@ -45,6 +45,7 @@
     "example:check": "node scripts/check-evidence.mjs",
     "typecheck": "tsc -p tsconfig.check.json",
     "build:template": "node scripts/build-template.mjs",
+    "build:banner": "node scripts/build-banner.mjs",
     "example:sample": "npm run example && node scripts/check-evidence.mjs --save-sample"
   },
   "engines": {
