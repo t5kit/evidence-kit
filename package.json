@@ -1,7 +1,6 @@
 {
   "name": "evidence-kit",
-  "version": "0.0.0",
-  "private": true,
+  "version": "0.1.0",
   "description": "Playwright Test 用の証跡Excelレポーター。テスト手順ごとのスクリーンショットを、納品できるテスト証跡にまとめます。",
   "keywords": [
     "playwright",
@@ -35,6 +34,7 @@
   },
   "files": [
     "dist",
+    "src",
     "templates",
     "NOTICE"
   ],

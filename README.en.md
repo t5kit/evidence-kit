@@ -5,11 +5,32 @@
 Each test step is recorded with a screenshot, URL, timestamp and result (OK / NG), and written to an Excel workbook in the same order as the test specification.
 It is built for teams that must deliver screenshot-based test evidence, a common requirement in Japanese system development projects.
 
-> Work in progress. Not usable yet.
-
 The main documentation is in Japanese: [README.md](README.md).
 
-<!-- TODO: add a short quick start once the reporter is published -->
+## Quick start
+
+```bash
+npm install -D evidence-kit
+```
+
+```ts
+// playwright.config.ts
+reporter: [['list'], ['evidence-kit', { outputDir: 'evidence', project: 'My project', tester: 'Tester' }]],
+```
+
+```ts
+// tests/login.spec.ts: import from evidence-kit instead of @playwright/test
+import { test, expect } from 'evidence-kit';
+
+test('log in', async ({ page }) => {
+  await test.step('Open the login page', async () => {
+    await page.goto('/login');
+  }, { expected: 'The login page is shown' });
+});
+```
+
+Each top-level `test.step()` becomes one row with a screenshot. The workbook is written to `evidence/`.
+See [examples/tests/sample-evidence.xlsx](examples/tests/sample-evidence.xlsx) for a sample.
 
 ## Maintained by
 

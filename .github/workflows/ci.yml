@@ -1,0 +1,64 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Playwright ${{ matrix.playwright }}
+    runs-on: ubuntu-latest
+    # ブラウザと OS の依存が入った公式イメージを使う（古い版でもブラウザが動くように）
+    container: mcr.microsoft.com/playwright:v${{ matrix.playwright }}-${{ matrix.distro }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # README に書いている最低バージョン
+          - playwright: 1.40.0
+            distro: jammy
+          # 開発で使っている版（package-lock.json と同じ）
+          - playwright: 1.66.0
+            distro: noble
+            latest: true
+    env:
+      HOME: /root
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Use @playwright/test ${{ matrix.playwright }}
+        if: ${{ !matrix.latest }}
+        run: npm install --no-save @playwright/test@${{ matrix.playwright }}
+      - name: Type check
+        if: ${{ matrix.latest }}
+        run: npm run typecheck
+      - run: npm run build
+      - name: Unit tests
+        run: npm test
+      - name: Demo (all OK)
+        run: |
+          npx playwright test -c examples
+          node scripts/check-evidence.mjs
+      - name: Demo (one NG)
+        run: |
+          DEMO_FAIL=1 npx playwright test -c examples && exit 1 || true
+          node scripts/check-evidence.mjs --expect-ng
+      - name: Demo (flaky, passes on retry)
+        run: |
+          DEMO_FLAKY=1 npx playwright test -c examples --retries=1
+          node scripts/check-evidence.mjs --expect-retry
+      - name: Upload evidence (demo data only)
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: evidence-playwright-${{ matrix.playwright }}
+          path: examples/evidence/
+          retention-days: 7
