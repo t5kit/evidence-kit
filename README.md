@@ -90,7 +90,7 @@ test('ログインしてダッシュボードを表示', async ({ page }) => {
   await test.step('ID とパスワードを入力してログイン', async () => {
     await page.fill('#id', 'demo');
     await page.fill('#password', 'demo');
-    await page.click('text=ログイン');
+    await page.getByRole('button', { name: 'ログイン' }).click();
   }, { expected: 'ダッシュボードに遷移する' });
 
   await test.step('ダッシュボードが表示される', async () => {
@@ -102,6 +102,8 @@ test('ログインしてダッシュボードを表示', async ({ page }) => {
 - `test.step()` の中に書いたステップは行になりません（一番外側のステップだけが 1 行）。
 - `@playwright/test` の `test` のままでも行は出力されますが、スクリーンショットと期待結果は入りません。
 - `test.extend()` で独自のフィクスチャを足した `test` でも、同じように使えます。
+- `expected` は証跡に載せる文章で、自動では判定されません。OK / NG は、手順の中でエラーが起きたかどうかで決まります。期待結果は `expect()` でも確かめてください。
+- 要素を待ち続けてテスト全体が時間切れになると、その手順は NG になりますが、スクリーンショットと URL は残りません。`playwright.config.ts` の `use` で `actionTimeout`（例：`10_000`）をテスト全体の制限時間（既定 30 秒）より短くすると、操作が先にエラーになり、失敗した時点の画面が残ります。
 
 ## テンプレート（書式の変更）
 

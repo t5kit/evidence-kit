@@ -98,6 +98,8 @@ test('log in and show the dashboard', async ({ page }) => {
 - Steps nested inside a `test.step()` do not become rows (only the outermost step is one row).
 - With the plain `test` from `@playwright/test`, rows are still written, but without screenshots and expected results.
 - A `test` with your own fixtures from `test.extend()` works the same way.
+- `expected` is text for the evidence and is not checked automatically. OK / NG depends only on whether an error occurred in the step. Check the expected result with `expect()` as well.
+- If a step keeps waiting for an element until the whole test times out, the step is NG, but no screenshot or URL is recorded. Set `actionTimeout` (for example `10_000`) in `use` of `playwright.config.ts` shorter than the test timeout (30 seconds by default). The action then fails first, and the screen at the moment of failure is kept.
 
 ## Templates
 
