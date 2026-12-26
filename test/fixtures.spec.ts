@@ -51,3 +51,35 @@ test('page を使わないテストでは、スクショなしで記録する', 
   });
   expect(metas()).toEqual([{ index: 0, title: '計算する' }]);
 });
+
+test('スクショの撮影に一度失敗しても、撮り直して残す', async ({ page }) => {
+  // 画面の移動の途中などで撮影が失敗する状況を、1 回目だけ失敗させてまねる
+  const original = page.screenshot.bind(page);
+  let calls = 0;
+  page.screenshot = (async (options?: Parameters<typeof original>[0]) => {
+    calls++;
+    if (calls === 1) throw new Error('Unable to capture screenshot');
+    return original(options);
+  }) as typeof page.screenshot;
+
+  await test.step('表示する', async () => {
+    await page.setContent('<h1>retry</h1>');
+  });
+  expect(calls).toBe(2);
+  const [meta] = metas();
+  expect(test.info().attachments.find((a) => a.name === meta.screenshot)?.contentType).toBe('image/jpeg');
+});
+
+test('撮り直しても撮れないときは、スクショなしで URL だけ残す', async ({ page }) => {
+  let calls = 0;
+  page.screenshot = (async () => {
+    calls++;
+    throw new Error('Unable to capture screenshot');
+  }) as typeof page.screenshot;
+
+  await test.step('表示する', async () => {
+    await page.setContent('<h1>no image</h1>');
+  });
+  expect(calls).toBe(3);
+  expect(metas()).toEqual([{ index: 0, title: '表示する', url: 'about:blank' }]);
+});

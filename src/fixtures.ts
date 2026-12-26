@@ -59,23 +59,47 @@ const stepCounters = new WeakMap<object, number>();
 const insideEvidenceStep = new AsyncLocalStorage<boolean>();
 
 const CAPTURE_TIMEOUT = 5000;
+/** 画面の移動の直後は、読み込みが落ち着くまでこの時間だけ待つ */
+const SETTLE_TIMEOUT = 2000;
+/** 撮影に失敗したときに撮り直す回数（最初の 1 回を含む） */
+const CAPTURE_ATTEMPTS = 3;
+const RETRY_DELAY = 200;
 
-async function capture(): Promise<{ url?: string; image?: Buffer }> {
+async function settle(page: Page): Promise<void> {
+  // 待ちきれなくても撮影は試すので、ここでの失敗は無視する
+  await page.waitForLoadState('domcontentloaded', { timeout: SETTLE_TIMEOUT }).catch(() => {});
+}
+
+async function capture(title: string): Promise<{ url?: string; image?: Buffer }> {
   const page = currentPage;
   if (!page || page.isClosed()) return {};
-  const url = page.url();
-  try {
-    const image = await page.screenshot({
-      type: 'jpeg',
-      quality: currentScreenshot.quality,
-      fullPage: currentScreenshot.fullPage,
-      timeout: CAPTURE_TIMEOUT,
-    });
-    return { url, image };
-  } catch {
-    // ページが閉じた、応答しないなど。証跡はスクショなしで残す。
-    return { url };
+  let url = page.url();
+  let lastError: unknown;
+  for (let attempt = 1; attempt <= CAPTURE_ATTEMPTS && !page.isClosed(); attempt++) {
+    // ボタンを押して画面が移動する手順では、移動の途中だと撮れないことがある
+    await settle(page);
+    url = page.url();
+    try {
+      const image = await page.screenshot({
+        type: 'jpeg',
+        quality: currentScreenshot.quality,
+        fullPage: currentScreenshot.fullPage,
+        timeout: CAPTURE_TIMEOUT,
+      });
+      return { url, image };
+    } catch (error) {
+      lastError = error;
+      // 応答しないページは撮り直しても時間がかかるだけなので、あきらめる
+      if ((error as Error)?.name === 'TimeoutError') break;
+      if (attempt < CAPTURE_ATTEMPTS) await new Promise((resolve) => setTimeout(resolve, RETRY_DELAY));
+    }
   }
+  // ページが閉じた、応答しないなど。証跡はスクショなしで残し、理由を知らせる
+  if (!page.isClosed()) {
+    const reason = String((lastError as Error)?.message ?? lastError).split('\n')[0];
+    console.warn(`evidence-kit: 手順「${title}」のスクリーンショットを撮れませんでした: ${reason}`);
+  }
+  return { url };
 }
 
 async function record(title: string, expected: string | undefined): Promise<void> {
@@ -83,7 +107,7 @@ async function record(title: string, expected: string | undefined): Promise<void
   const index = stepCounters.get(info) ?? 0;
   stepCounters.set(info, index + 1);
 
-  const { url, image } = await capture();
+  const { url, image } = await capture(title);
   const meta: StepMeta = { index, title, expected, url };
   if (image) {
     meta.screenshot = `${SCREENSHOT_ATTACHMENT}-${index}`;
