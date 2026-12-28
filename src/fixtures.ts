@@ -10,6 +10,7 @@ import {
   type PlaywrightWorkerOptions,
   type TestType,
 } from '@playwright/test';
+import { parseStackLine } from './location';
 import { SCREENSHOT_ATTACHMENT, STEP_META_ATTACHMENT, type StepMeta } from './protocol';
 
 /** スクショの撮り方。playwright.config.ts の use で変えられる。 */
@@ -122,10 +123,7 @@ function callerLocation(): BaseStepOptions['location'] {
   Error.captureStackTrace(holder, callerLocation);
   const lines = (holder.stack ?? '').split('\n').slice(1);
   // 0: evidenceStep 本体, 1: 呼び出し元
-  const m = lines[1]?.match(/\(?((?:file:\/\/)?[^()\s]+):(\d+):(\d+)\)?\s*$/);
-  if (!m) return undefined;
-  const file = m[1].startsWith('file://') ? new URL(m[1]).pathname : m[1];
-  return { file, line: Number(m[2]), column: Number(m[3]) };
+  return parseStackLine(lines[1]);
 }
 
 function wrapStep(original: BaseStep): BaseStep {
